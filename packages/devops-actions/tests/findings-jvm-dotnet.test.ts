@@ -179,6 +179,26 @@ describe("compiler logs", () => {
     });
   });
 
+  test("a message without a project path is kept whole", () => {
+    expect(
+      matchMsbuild("/w/A.cs(3,4): error CS0103: The name 'x' does not exist"),
+    ).toMatchObject({ message: "CS0103: The name 'x' does not exist" });
+  });
+
+  test("a line with a long run of spaces is read quickly", () => {
+    const line = `!.cs(9,9): error A: !${" ".repeat(50_000)}!`;
+    const start = performance.now();
+    matchMsbuild(line);
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
+  test("a long path of dots that is not a source file is refused quickly", () => {
+    const line = `${"a.".repeat(50_000)}txt(1,1): error A: x`;
+    const start = performance.now();
+    expect(matchMsbuild(line)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(200);
+  });
+
   test("a C# warning is not an error", () => {
     expect(
       matchMsbuild("/w/A.cs(1,1): warning CS0168: unused [/w/A.csproj]"),

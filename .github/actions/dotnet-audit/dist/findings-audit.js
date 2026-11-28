@@ -399,7 +399,7 @@ function cargoFixVersion(patched) {
     const first = patched[0]?.trim();
     if (!first)
         return undefined;
-    const bare = first.match(/^>=\s*(\d+(?:\.\d+)*\S*)$/);
+    const bare = first.match(/^>=\s*(\d\S*)$/);
     return bare ? bare[1] : first;
 }
 /**

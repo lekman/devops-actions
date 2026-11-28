@@ -482,7 +482,7 @@ function toOutcome(
 function cargoFixVersion(patched: string[]): string | undefined {
   const first = patched[0]?.trim();
   if (!first) return undefined;
-  const bare = first.match(/^>=\s*(\d+(?:\.\d+)*\S*)$/);
+  const bare = first.match(/^>=\s*(\d\S*)$/);
   return bare ? bare[1] : first;
 }
 
@@ -605,7 +605,10 @@ export function formatAuditFindings(outcome: AuditOutcome): string {
 // ---- CLI ----
 
 export type AuditFormat =
-  "pip-audit" | "osv-scanner" | "dotnet" | "cargo-audit";
+  | "pip-audit"
+  | "osv-scanner"
+  | "dotnet"
+  | "cargo-audit";
 
 const TOOL_NAMES: Record<AuditFormat, string> = {
   "pip-audit": "pip-audit",
