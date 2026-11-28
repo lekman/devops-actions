@@ -605,10 +605,7 @@ export function formatAuditFindings(outcome: AuditOutcome): string {
 // ---- CLI ----
 
 export type AuditFormat =
-  | "pip-audit"
-  | "osv-scanner"
-  | "dotnet"
-  | "cargo-audit";
+  "pip-audit" | "osv-scanner" | "dotnet" | "cargo-audit";
 
 const TOOL_NAMES: Record<AuditFormat, string> = {
   "pip-audit": "pip-audit",
