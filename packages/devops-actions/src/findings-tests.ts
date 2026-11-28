@@ -356,7 +356,10 @@ export function parseTypecheckLog(log: string): Finding[] {
   }
 
   // Column is optional — mypy emits it only under --show-column-numbers.
-  const mypy = /^(\S+\.py):(\d+)(?::(\d+))?:\s*(error|warning):\s*(\S.*)$/gm;
+  // The file name holds no colon, so one line cannot be read as several
+  // findings and a crafted log cannot make the match slow.
+  const mypy =
+    /^([^\s:]+\.py):(\d+)(?::(\d+))?:\s*(error|warning):\s*(\S.*)$/gm;
   for (
     let m = mypy.exec(log);
     m !== null && findings.length < MAX_FINDINGS;
@@ -441,15 +444,37 @@ export function matchJvmCompiler(line: string): Finding | null {
  * matters arrives as an error.
  */
 export function matchMsbuild(line: string): Finding | null {
-  const m = line.match(
-    /^\s*(\S.*?\.(?:cs|fs|vb))\((\d+),(\d+)(?:,\d+,\d+)?\):\s+error\s+([A-Za-z]+\d*):\s+(\S.*?)(?:\s+\[[^\]]+\])?$/,
-  );
+  // The file path runs to the first "(", so the line is split there and no
+  // pattern scans the path: a regular expression over the whole line had
+  // many ways to split a long path (CodeQL js/polynomial-redos).
+  const open = line.indexOf("(");
+  if (open < 0) return null;
+  const path = line.slice(0, open).trim();
+  if (!/\.(?:cs|fs|vb)$/.test(path)) return null;
+  const m = line
+    .slice(open)
+    .match(
+      /^\((\d+),(\d+)(?:,\d+,\d+)?\):\s+error\s+([A-Za-z]+\d*):\s+(\S.*)$/,
+    );
   if (!m) return null;
   return {
-    file: `${m[1]}:${m[2]}:${m[3]}`,
-    message: `${m[4]}: ${m[5].trim()}`,
+    file: `${path}:${m[1]}:${m[2]}`,
+    message: `${m[3]}: ${withoutProject(m[4])}`,
     level: "error",
   };
+}
+
+/**
+ * The message without MSBuild's trailing project path, such as
+ * " [/abs/App.csproj]". Done by string search, not a pattern, so its time
+ * stays linear in the line's length.
+ */
+function withoutProject(message: string): string {
+  const text = message.trimEnd();
+  const open = text.lastIndexOf(" [");
+  return text.endsWith("]") && open >= 0
+    ? text.slice(0, open).trim()
+    : text.trim();
 }
 
 /**

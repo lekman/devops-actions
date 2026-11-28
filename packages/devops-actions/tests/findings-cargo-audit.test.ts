@@ -121,6 +121,17 @@ describe("parseCargoAudit", () => {
     expect(outcome.advisories[0]?.fixVersion).toBe("^1.2.4");
   });
 
+  test("a long patched requirement is read in linear time", () => {
+    const patched = `>=9${".0".repeat(50_000)}!`;
+    const started = performance.now();
+    const outcome = parseCargoAudit(
+      report([vulnerability("RUSTSEC-2026-0006", "w", "1.0.0", [patched])]),
+    );
+    expect(performance.now() - started).toBeLessThan(200);
+    if (outcome.status !== "vulnerable") throw new Error(outcome.status);
+    expect(outcome.advisories[0]?.fixVersion).toBe(patched.slice(2));
+  });
+
   test("an advisory with no patched version has no fix", () => {
     const outcome = parseCargoAudit(
       report([vulnerability("RUSTSEC-2026-0004", "y", "0.1.0", [])]),
