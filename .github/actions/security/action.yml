@@ -42,6 +42,13 @@ inputs:
       Leave empty to skip Gitleaks.
     required: false
     default: ""
+  semgrep:
+    description: >-
+      "false" skips the Semgrep install and scan, and Gitleaks still runs.
+      A caller's CI passes "false" for a pull request that touches no code,
+      such as documentation only. Any other value runs Semgrep.
+    required: false
+    default: "true"
 
 outputs:
   semgrep-json-path:
@@ -57,6 +64,7 @@ runs:
     # A missing scanner is an error, never a skip: a green job with no scan
     # reads the same as a clean scan.
     - name: Install Semgrep
+      if: inputs.semgrep != 'false'
       shell: bash
       env:
         SEMGREP_VERSION: "1.183.0"
@@ -71,6 +79,7 @@ runs:
 
     - name: Run Semgrep
       id: semgrep
+      if: inputs.semgrep != 'false'
       shell: bash
       env:
         JSON_OUT: ${{ inputs.semgrep-json-output }}
