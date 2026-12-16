@@ -108,7 +108,7 @@ runs:
     # The toolchain itself is rustup's, under RUSTUP_HOME, which the mise
     # cache does not hold, so that cache would restore nothing of use.
     - name: Install the Rust toolchain
-      uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+      uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
       with:
         version: ${{ inputs.mise-version }}
         working_directory: ${{ inputs.working-directory }}
@@ -146,7 +146,7 @@ runs:
           rust-${{ runner.os }}-${{ runner.arch }}-${{ steps.toolchain.outputs.rustc }}-
 
     - name: Install cargo-nextest and cargo-llvm-cov
-      uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519 # v2.90.5
+      uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
       with:
         tool: cargo-nextest@0.9.152,cargo-llvm-cov@0.9.1
         fallback: none
